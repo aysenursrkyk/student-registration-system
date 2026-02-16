@@ -1,0 +1,73 @@
+-- VERİ TABANI OLUŞTUR
+CREATE DATABASE OgrenciSistemi;
+GO
+
+USE OgrenciSistemi;
+GO
+
+
+-- ÖĞRENCİLER TABLOSU
+CREATE TABLE Ogrenciler (
+    OgrenciID INT PRIMARY KEY IDENTITY(1,1),
+    Ad NVARCHAR(50),
+    Soyad NVARCHAR(50),
+    DogumTarihi DATE,
+    Bolum NVARCHAR(50)
+);
+
+
+-- DERSLER TABLOSU
+CREATE TABLE Dersler (
+    DersID INT PRIMARY KEY IDENTITY(1,1),
+    DersAdi NVARCHAR(50),
+    Kredi INT
+);
+
+
+-- KAYITLAR TABLOSU
+CREATE TABLE Kayitlar (
+    KayitID INT PRIMARY KEY IDENTITY(1,1),
+    OgrenciID INT,
+    DersID INT,
+    Notu INT,
+    FOREIGN KEY (OgrenciID) REFERENCES Ogrenciler(OgrenciID),
+    FOREIGN KEY (DersID) REFERENCES Dersler(DersID)
+);
+
+
+-- ÖRNEK VERİLER
+INSERT INTO Ogrenciler VALUES 
+('Ayşenur','Sarıkıyak','2005-05-12','Bilgisayar Programcılığı'),
+('Ahmet','Yılmaz','2004-03-21','Yazılım Mühendisliği');
+
+INSERT INTO Dersler VALUES
+('Veri Tabanı',4),
+('Algoritma',3),
+('Programlama',5);
+
+
+-- KAYIT EKLEME
+INSERT INTO Kayitlar (OgrenciID,DersID,Notu) VALUES
+(1,1,90),
+(1,2,85),
+(2,3,78);
+
+
+-- LİSTELEME SORGUSU
+SELECT 
+O.Ad,
+O.Soyad,
+D.DersAdi,
+K.Notu
+FROM Kayitlar K
+JOIN Ogrenciler O ON K.OgrenciID = O.OgrenciID
+JOIN Dersler D ON K.DersID = D.DersID;
+
+
+-- ORTALAMA VIEW
+CREATE VIEW OgrenciOrtalamalari AS
+SELECT 
+OgrenciID,
+AVG(Notu) AS Ortalama
+FROM Kayitlar
+GROUP BY OgrenciID;
